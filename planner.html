@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TTI planner</title><meta name="theme-color" content="#0d080f">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0 auto;max-width:560px;padding:20px;background:#0d080f;color:#fbeaf4;font:16px/1.5 Manrope,system-ui,sans-serif;color-scheme:dark}
+h1{font:400 58px/1.1 'Great Vibes',cursive;margin:0;color:#ff8cc3;text-shadow:0 0 16px #ff4fa3}h2{font-size:17px;margin:0 0 8px;color:#cdb4ff}
+section{border:1px solid #6d3f66;border-radius:22px;padding:16px;margin:14px 0;background:#18101c}
+#ring{width:170px;height:170px;border-radius:50%;margin:16px auto;display:grid;place-items:center}#ring b{background:#0d080f;width:140px;height:140px;border-radius:50%;display:grid;place-items:center;font-size:38px}
+input,select,textarea,button{font:inherit;width:100%;padding:11px;margin:4px 0;border-radius:12px;border:1px solid #6d3f66;background:#221627;color:#fbeaf4}
+.go{background:#ff8cc3;color:#2a0c1c;font-weight:600;border:0}ul{list-style:none;padding:0;margin:0}
+li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dotted #6d3f66}li span{flex:1}li input{width:22px;height:22px;accent-color:#ff8cc3}li button{width:auto;background:none;border:0;color:#b99ab0}
+.tap button{width:auto;background:none;border:0;padding:4px;font-size:26px;filter:grayscale(1);opacity:.35}.tap button.on{filter:none;opacity:1}</style></head><body>
+<h1>Hello, gorgeous 🎀</h1><p id="today"></p><div id="ring"><b id="pct"></b></div>
+<section><h2>Coming up</h2><ul id="list"></ul><input id="name" placeholder="Class, assignment or exam"><select id="type"><option>Class</option><option>Assignment</option><option>Exam</option></select><input id="when" type="datetime-local" aria-label="Date and time"><button class="go" id="add">Add to timetable</button></section>
+<section><h2>Today’s to-do</h2><ul id="todo"></ul><input id="task" placeholder="New task"><button class="go" id="addt">Add task</button></section>
+<section><h2>Study sessions, 25 minutes</h2><div class="tap" id="pom"></div><p id="mode">Focus</p><p id="clock" style="font-size:52px;margin:0;text-align:center">25:00</p><button class="go" id="start">Start</button><button id="reset">Reset</button><h2>Water</h2><div class="tap" id="water"></div></section>
+<section><h2>Coding streak</h2><p id="streak"></p><button class="go" id="coded">I coded today</button></section>
+<section><h2>Error log</h2><ul id="bugs"></ul><input id="bug" placeholder="What went wrong?"><input id="fix" placeholder="How did you fix it?"><button class="go" id="addb">Save error</button></section>
+<section><h2>Notes and reminders</h2><textarea id="notes" rows="4" aria-label="Notes"></textarea></section>
+<section><h2>Backup</h2><p>Save a copy and keep it private.</p><button class="go" id="bk">Save backup</button><p>Restore from a backup</p><input type="file" id="rs" accept=".json" aria-label="Restore backup"></section>
+<script>
+const $=i=>document.getElementById(i),day=new Date().toLocaleDateString('en-CA');
+const load=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch{return d}};
+let s=load('planner.html',[]),x=load('plannerDay',{});if(x.day!=day)x={day,todo:(x.todo||[]).filter(t=>!t.done),pom:0,water:0,notes:x.notes||''};
+const save=()=>{try{localStorage['planner.html']=JSON.stringify(s);localStorage.plannerDay=JSON.stringify(x)}catch{alert('Could not save.')}};
+function row(text,del){const l=document.createElement('li'),t=document.createElement('span'),b=document.createElement('button');t.textContent=text;b.textContent='Remove';b.onclick=()=>{del();save();paint()};l.append(t,b);return l}
+function taps(id,n,icon,key){$(id).textContent='';for(let i=0;i<n;i++){const b=document.createElement('button');b.textContent=icon;b.className=i<x[key]?'on':'';b.setAttribute('aria-label',(i+1)+' of '+n);b.onclick=()=>{x[key]=x[key]==i+1?i:i+1;save();paint()};$(id).append(b)}}
+function paint(){$('list').textContent='';s.sort((a,b)=>a.w.localeCompare(b.w));s.forEach((e,i)=>{const n=Math.round((new Date(e.w).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5),left=new Date(e.w)<new Date()?'passed':n==0?'today':n==1?'tomorrow':'in '+n+' days';const l=row(e.t+' '+left+': '+e.n+', '+new Date(e.w).toLocaleString('en-KE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),()=>s.splice(i,1));if(new Date(e.w)<new Date())l.style.opacity=.5;$('list').append(l)});
+$('todo').textContent='';x.todo.forEach((t,i)=>{const l=row(t.n,()=>x.todo.splice(i,1)),c=document.createElement('input');c.type='checkbox';c.checked=t.done;c.setAttribute('aria-label','Done: '+t.n);c.onchange=()=>{t.done=c.checked;save();paint()};l.prepend(c);$('todo').append(l)});
+taps('pom',5,'💗','pom');taps('water',8,'💧','water');
+const p=x.todo.length?Math.round(x.todo.filter(t=>t.done).length/x.todo.length*100):0;$('pct').textContent=p+'%';$('ring').style.background=`conic-gradient(#ff8cc3 ${p}%,#3a2540 0)`}
+$('add').onclick=()=>{const n=$('name').value.trim(),w=$('when').value;if(!n||!w)return alert('Add a name and a date.');s.push({n,w,t:$('type').value});save();$('name').value='';paint()};
+$('addt').onclick=()=>{const n=$('task').value.trim();if(!n)return;x.todo.push({n,done:false});save();$('task').value='';paint()};
+$('today').textContent=new Date().toLocaleDateString('en-KE',{weekday:'long',day:'numeric',month:'long'})+'. Small steps every day.';
+$('notes').value=x.notes;$('notes').oninput=e=>{x.notes=e.target.value;save()};
+$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({s,x,code})],{type:'application/json'}));a.download='planner-backup-'+day+'.json';a.click()};
+$('rs').onchange=async e=>{try{const b=JSON.parse(await e.target.files[0].text());if(!Array.isArray(b.s)||!Array.isArray(b.x.todo))throw 0;if(!confirm('Replace your planner with this backup?'))return;localStorage['planner.html']=JSON.stringify(b.s);localStorage.plannerDay=JSON.stringify(b.x);if(b.code)localStorage.plannerCode=JSON.stringify(b.code);location.reload()}catch{alert('That file could not be restored.')}};
+let rest=false,left=1500,end=0,tm,ac;
+const show=()=>{$('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('mode').textContent=rest?'Break':'Focus';$('start').textContent=tm?'Pause':'Start'};
+function beep(){try{const o=ac.createOscillator();o.connect(ac.destination);o.start();o.stop(ac.currentTime+1)}catch{}if(navigator.vibrate)navigator.vibrate([300,150,300])}
+function tick(){left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){clearInterval(tm);tm=0;if(!rest){x.pom=Math.min(5,x.pom+1);save();paint()}rest=!rest;left=rest?300:1500;beep()}show()}
+$('start').onclick=()=>{try{ac=ac||new AudioContext();ac.resume()}catch{}if(tm){clearInterval(tm);tm=0}else{end=Date.now()+left*1000;tm=setInterval(tick,500)}show()};
+$('reset').onclick=()=>{clearInterval(tm);tm=0;rest=false;left=1500;show()};
+let code=load('plannerCode',{days:[],bugs:[]});
+const keep=()=>{try{localStorage.plannerCode=JSON.stringify(code)}catch{alert('Could not save.')}};
+function extra(){const d=new Date();if(!code.days.includes(day))d.setDate(d.getDate()-1);let n=0;while(code.days.includes(d.toLocaleDateString('en-CA'))){n++;d.setDate(d.getDate()-1)}
+$('streak').textContent='🔥 '+n+(n==1?' day':' days')+(code.days.includes(day)?'. Done for today.':'');
+$('bugs').textContent='';code.bugs.forEach((b,i)=>{const l=row(b.p+' → '+(b.f||'not fixed yet'),()=>{code.bugs.splice(i,1);keep();extra()});$('bugs').append(l)})}
+$('coded').onclick=()=>{if(!code.days.includes(day)){code.days.push(day);keep();extra()}};
+$('addb').onclick=()=>{const p=$('bug').value.trim();if(!p)return;code.bugs.unshift({p,f:$('fix').value.trim()});keep();$('bug').value=$('fix').value='';extra()};
+extra();
+paint();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
+</script></body></html>
