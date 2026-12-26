@@ -1,44 +1,241 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TTI planner</title><meta name="theme-color" content="#0d080f">
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
-<style>*{box-sizing:border-box}body{margin:0 auto;max-width:560px;padding:20px;background:#0d080f;color:#fbeaf4;font:16px/1.5 Manrope,system-ui,sans-serif;color-scheme:dark}
-h1{font:400 58px/1.1 'Great Vibes',cursive;margin:0;color:#ff8cc3;text-shadow:0 0 16px #ff4fa3}h2{font-size:17px;margin:0 0 8px;color:#cdb4ff}
-section{border:1px solid #6d3f66;border-radius:22px;padding:16px;margin:14px 0;background:#18101c}
-#ring{width:170px;height:170px;border-radius:50%;margin:16px auto;display:grid;place-items:center}#ring b{background:#0d080f;width:140px;height:140px;border-radius:50%;display:grid;place-items:center;font-size:38px}
-input,select,textarea,button{font:inherit;width:100%;padding:11px;margin:4px 0;border-radius:12px;border:1px solid #6d3f66;background:#221627;color:#fbeaf4}
-.go{background:#ff8cc3;color:#2a0c1c;font-weight:600;border:0}ul{list-style:none;padding:0;margin:0}
-li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dotted #6d3f66}li span{flex:1}li input{width:22px;height:22px;accent-color:#ff8cc3}li button{width:auto;background:none;border:0;color:#b99ab0}
-.tap button{width:auto;background:none;border:0;padding:4px;font-size:26px;filter:grayscale(1);opacity:.35}.tap button.on{filter:none;opacity:1}</style></head><body>
-<h1>Hello, gorgeous 🎀</h1><p id="today"></p><div id="ring"><b id="pct"></b></div>
-<section><h2>Coming up</h2><ul id="list"></ul><input id="name" placeholder="Class, assignment or exam"><select id="type"><option>Class</option><option>Assignment</option><option>Exam</option></select><input id="when" type="datetime-local" aria-label="Date and time"><button class="go" id="add">Add to timetable</button></section>
-<section><h2>Today’s to-do</h2><ul id="todo"></ul><input id="task" placeholder="New task"><button class="go" id="addt">Add task</button></section>
-<section><h2>Study sessions, 25 minutes</h2><div class="tap" id="pom"></div><p id="mode">Focus</p><p id="clock" style="font-size:52px;margin:0;text-align:center">25:00</p><button class="go" id="start">Start</button><button id="reset">Reset</button><h2>Water</h2><div class="tap" id="water"></div></section>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TTI planner</title><meta name="theme-color" content="#0d080f"><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./tti-icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:620px;padding:20px;background:radial-gradient(circle at top,#261229 0%,#0d080f 52%);color:#fbeaf4;font:15.5px/1.5 Manrope,system-ui,sans-serif;color-scheme:dark}
+h1{font:400 56px/1.08 'Great Vibes',cursive;margin:0;color:#ff8cc3;text-shadow:0 0 18px rgba(255,79,163,.65)}
+h2{font-size:17px;margin:0 0 10px;color:#ffd6ea;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sub{font-size:12px;color:#e4c4ff;background:#2b1936;border:1px solid #8b5cf655;padding:2px 9px;border-radius:999px;font-weight:600}
+section{border:1.5px solid #8c4b7e;border-radius:24px;padding:16px;margin:14px 0;background:linear-gradient(180deg,#1d1224 0%,#150d1a 100%);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+section.lavender{border-color:#9e7bff;background:linear-gradient(180deg,#221733 0%,#160f22 100%)}
+section.butter{border-color:#e5c347;background:linear-gradient(180deg,#262016 0%,#17120e 100%)}
+.alert-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#28142b;border:1px solid #ff8cc388;border-radius:18px;padding:10px 14px;margin:10px 0 14px;font-size:13.5px}
+#ring{width:166px;height:166px;border-radius:50%;margin:14px auto;display:grid;place-items:center;box-shadow:0 0 24px rgba(255,140,195,.22)}
+#ring b{background:#0d080f;width:136px;height:136px;border-radius:50%;display:grid;place-items:center;font-size:36px;color:#ffe4f2}
+input,select,textarea,button{font:inherit;width:100%;padding:11px 12px;margin:4px 0;border-radius:13px;border:1px solid #7c4774;background:#24162c;color:#fbeaf4}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#ff8cc3}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.go{background:linear-gradient(180deg,#ffa3cf,#ff74b6);color:#2a0c1c;font-weight:700;border:0;cursor:pointer}
+.ghost{background:#2a1935;border:1px solid #9d6896;cursor:pointer}
+.pill-btn{width:auto;padding:7px 13px;border-radius:999px;margin:0;font-size:13px;cursor:pointer}
+.tt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-top:8px}
+.day-box{background:#120a16;border:1px solid #6d3f66;border-radius:14px;padding:9px;min-height:92px}
+.day-box.today{border-color:#ff8cc3;box-shadow:0 0 0 1px #ff8cc355}
+.day-box b{display:block;font-size:12px;color:#ff9fd0;margin-bottom:5px;text-transform:uppercase}
+.slot{background:#291733;border-left:3px solid #ff8cc3;border-radius:8px;padding:5px 7px;margin-bottom:5px;font-size:11.5px}
+.cat-cd{font-size:28px;font-weight:700;text-align:center;color:#ffe07d;margin:6px 0;font-variant-numeric:tabular-nums}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dotted #6d3f66}
+li span{flex:1}
+li input{width:21px;height:21px;accent-color:#ff8cc3;margin:0}
+li button{width:auto;background:none;border:0;color:#c9a6c3;padding:2px 6px;margin:0;cursor:pointer}
+.tap button{width:auto;background:none;border:0;padding:4px;font-size:26px;filter:grayscale(1);opacity:.35;margin:0;cursor:pointer}
+.tap button.on{filter:none;opacity:1}
+.muted{color:#cfaec8;font-size:13px}
+</style></head><body>
+<h1>Hello, gorgeous 🎀</h1>
+<p id="today" class="muted" style="margin:4px 0 0"></p>
+
+<div class="alert-bar">
+  <span id="nextAlert">✦ Checking next class…</span>
+  <button class="pill-btn ghost" id="alertToggle">🔔 Alerts Off</button>
+</div>
+
+<div id="ring"><b id="pct"></b></div>
+
+<section class="lavender">
+  <h2>Units <span class="sub">TTI CS</span></h2>
+  <ul id="unitsList"></ul>
+  <div class="row2">
+    <input id="uCode" placeholder="Code (e.g. CS 101)">
+    <input id="uName" placeholder="Unit name">
+  </div>
+  <div class="row2">
+    <input id="uLec" placeholder="Lecturer / Lab">
+    <select id="uStatus"><option>Active</option><option>Revision</option><option>Done</option></select>
+  </div>
+  <button class="go" id="addUnit">Add unit</button>
+</section>
+
+<section>
+  <h2>Timetable (Mon–Fri) <span class="sub">10m alert</span></h2>
+  <div class="tt-grid" id="ttGrid"></div>
+  <div class="row3" style="margin-top:10px">
+    <select id="ttDay">
+      <option value="1">Mon</option><option value="2">Tue</option><option value="3">Wed</option><option value="4">Thu</option><option value="5">Fri</option>
+    </select>
+    <input id="ttTime" type="time" value="08:00">
+    <input id="ttRoom" placeholder="Room/Lab">
+  </div>
+  <input id="ttUnit" placeholder="Class / unit name">
+  <button class="go" id="addTt">Add to Mon–Fri timetable</button>
+</section>
+
+<section class="butter">
+  <h2>CAT Timer <span class="sub">Countdown</span></h2>
+  <div class="cat-cd" id="catCd">--d --h --m</div>
+  <p class="muted" id="catLabel" style="text-align:center;margin:0 0 8px">No CAT set yet</p>
+  <input id="catTitle" placeholder="CAT name (e.g. Databases CAT 1)">
+  <input id="catWhen" type="datetime-local">
+  <button class="go" id="saveCat">Save CAT timer</button>
+</section>
+
+<section>
+  <h2>Coming up</h2>
+  <ul id="list"></ul>
+  <input id="name" placeholder="Class, assignment or exam">
+  <select id="type"><option>Class</option><option>Assignment</option><option>Exam</option></select>
+  <input id="when" type="datetime-local" aria-label="Date and time">
+  <button class="go" id="add">Add to timetable</button>
+</section>
+
+<section>
+  <h2>Today’s to-do</h2>
+  <ul id="todo"></ul>
+  <input id="task" placeholder="New task">
+  <button class="go" id="addt">Add task</button>
+</section>
+
+<section class="lavender">
+  <h2>Marks <span class="sub">CATs + Exam</span></h2>
+  <ul id="marksList"></ul>
+  <input id="mUnit" placeholder="Unit name">
+  <div class="row3">
+    <input id="mCat1" type="number" min="0" max="30" placeholder="CAT 1">
+    <input id="mCat2" type="number" min="0" max="30" placeholder="CAT 2">
+    <input id="mExam" type="number" min="0" max="100" placeholder="Exam">
+  </div>
+  <button class="go" id="addMark">Save marks</button>
+</section>
+
+<section>
+  <h2>Study sessions, 25 minutes</h2>
+  <div class="tap" id="pom"></div>
+  <p id="mode">Focus</p>
+  <p id="clock" style="font-size:52px;margin:0;text-align:center;font-variant-numeric:tabular-nums">25:00</p>
+  <button class="go" id="start">Start</button>
+  <button id="reset">Reset</button>
+  <h2>Water</h2>
+  <div class="tap" id="water"></div>
+</section>
+
 <section><h2>Coding streak</h2><p id="streak"></p><button class="go" id="coded">I coded today</button></section>
 <section><h2>Error log</h2><ul id="bugs"></ul><input id="bug" placeholder="What went wrong?"><input id="fix" placeholder="How did you fix it?"><button class="go" id="addb">Save error</button></section>
 <section><h2>Notes and reminders</h2><textarea id="notes" rows="4" aria-label="Notes"></textarea></section>
 <section><h2>Backup</h2><p>Save a copy and keep it private.</p><button class="go" id="bk">Save backup</button><p>Restore from a backup</p><input type="file" id="rs" accept=".json" aria-label="Restore backup"></section>
+
 <script>
 const $=i=>document.getElementById(i),day=new Date().toLocaleDateString('en-CA');
 const load=(k,d)=>{try{return JSON.parse(localStorage[k])||d}catch{return d}};
-let s=load('planner.html',[]),x=load('plannerDay',{});if(x.day!=day)x={day,todo:(x.todo||[]).filter(t=>!t.done),pom:0,water:0,notes:x.notes||''};
-const save=()=>{try{localStorage['planner.html']=JSON.stringify(s);localStorage.plannerDay=JSON.stringify(x)}catch{alert('Could not save.')}};
+let s=load('planner.html',[]),x=load('plannerDay',{});
+if(x.day!=day)x={day,todo:(x.todo||[]).filter(t=>!t.done),pom:0,water:0,notes:x.notes||''};
+let units=load('ttiUnits',[]),tt=load('ttiTimetable',[]),marks=load('ttiMarks',[]),cat=load('ttiCat',null);
+
+const save=()=>{try{
+  localStorage['planner.html']=JSON.stringify(s);
+  localStorage.plannerDay=JSON.stringify(x);
+  localStorage.ttiUnits=JSON.stringify(units);
+  localStorage.ttiTimetable=JSON.stringify(tt);
+  localStorage.ttiMarks=JSON.stringify(marks);
+  if(cat)localStorage.ttiCat=JSON.stringify(cat);
+}catch{alert('Could not save.')}};
+
 function row(text,del){const l=document.createElement('li'),t=document.createElement('span'),b=document.createElement('button');t.textContent=text;b.textContent='Remove';b.onclick=()=>{del();save();paint()};l.append(t,b);return l}
 function taps(id,n,icon,key){$(id).textContent='';for(let i=0;i<n;i++){const b=document.createElement('button');b.textContent=icon;b.className=i<x[key]?'on':'';b.setAttribute('aria-label',(i+1)+' of '+n);b.onclick=()=>{x[key]=x[key]==i+1?i:i+1;save();paint()};$(id).append(b)}}
-function paint(){$('list').textContent='';s.sort((a,b)=>a.w.localeCompare(b.w));s.forEach((e,i)=>{const n=Math.round((new Date(e.w).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5),left=new Date(e.w)<new Date()?'passed':n==0?'today':n==1?'tomorrow':'in '+n+' days';const l=row(e.t+' '+left+': '+e.n+', '+new Date(e.w).toLocaleString('en-KE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),()=>s.splice(i,1));if(new Date(e.w)<new Date())l.style.opacity=.5;$('list').append(l)});
-$('todo').textContent='';x.todo.forEach((t,i)=>{const l=row(t.n,()=>x.todo.splice(i,1)),c=document.createElement('input');c.type='checkbox';c.checked=t.done;c.setAttribute('aria-label','Done: '+t.n);c.onchange=()=>{t.done=c.checked;save();paint()};l.prepend(c);$('todo').append(l)});
-taps('pom',5,'💗','pom');taps('water',8,'💧','water');
-const p=x.todo.length?Math.round(x.todo.filter(t=>t.done).length/x.todo.length*100):0;$('pct').textContent=p+'%';$('ring').style.background=`conic-gradient(#ff8cc3 ${p}%,#3a2540 0)`}
+
+function paint(){
+  $('list').textContent='';s.sort((a,b)=>a.w.localeCompare(b.w));
+  s.forEach((e,i)=>{const n=Math.round((new Date(e.w).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5),left=new Date(e.w)<new Date()?'passed':n==0?'today':n==1?'tomorrow':'in '+n+' days';const l=row(e.t+' '+left+': '+e.n+', '+new Date(e.w).toLocaleString('en-KE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),()=>s.splice(i,1));if(new Date(e.w)<new Date())l.style.opacity=.5;$('list').append(l)});
+
+  $('todo').textContent='';x.todo.forEach((t,i)=>{const l=row(t.n,()=>x.todo.splice(i,1)),c=document.createElement('input');c.type='checkbox';c.checked=t.done;c.setAttribute('aria-label','Done: '+t.n);c.onchange=()=>{t.done=c.checked;save();paint()};l.prepend(c);$('todo').append(l)});
+
+  $('unitsList').textContent='';units.forEach((u,i)=>$('unitsList').append(row(`${u.code} · ${u.name} (${u.status}) — ${u.lec}`,()=>units.splice(i,1))));
+
+  const days=[[1,'Mon'],[2,'Tue'],[3,'Wed'],[4,'Thu'],[5,'Fri']],todayNum=new Date().getDay();
+  $('ttGrid').textContent='';
+  days.forEach(([d,lbl])=>{
+    const box=document.createElement('div');box.className='day-box'+(d===todayNum?' today':'');
+    box.innerHTML=`<b>${lbl}${d===todayNum?' ♡':''}</b>`;
+    tt.filter(c=>c.d===d).sort((a,b)=>a.t.localeCompare(b.t)).forEach(c=>{
+      const idx=tt.indexOf(c),el=document.createElement('div');el.className='slot';
+      el.innerHTML=`<div><b>${c.t}</b> ${c.u}</div><div class="muted">${c.r||'Lab'}</div>`;
+      el.title='Click to remove';el.style.cursor='pointer';el.onclick=()=>{tt.splice(idx,1);save();paint()};
+      box.append(el);
+    });
+    $('ttGrid').append(box);
+  });
+
+  $('marksList').textContent='';marks.forEach((m,i)=>{
+    const tot=(+m.c1||0)+(+m.c2||0)+(+m.ex||0);
+    $('marksList').append(row(`${m.u}: C1 ${m.c1||'-'} · C2 ${m.c2||'-'} · Ex ${m.ex||'-'} = ${tot}`,()=>marks.splice(i,1)));
+  });
+
+  taps('pom',5,'💗','pom');taps('water',8,'💧','water');
+  const p=x.todo.length?Math.round(x.todo.filter(t=>t.done).length/x.todo.length*100):0;
+  $('pct').textContent=p+'%';$('ring').style.background=`conic-gradient(#ff8cc3 ${p}%,#3a2540 0)`;
+  updateCat();checkClassAlerts();
+}
+
+$('addUnit').onclick=()=>{const code=$('uCode').value.trim(),name=$('uName').value.trim();if(!code||!name)return;units.push({code,name,lec:$('uLec').value.trim()||'TBD',status:$('uStatus').value});$('uCode').value=$('uName').value=$('uLec').value='';save();paint()};
+$('addTt').onclick=()=>{const d=+$('ttDay').value,t=$('ttTime').value,u=$('ttUnit').value.trim(),r=$('ttRoom').value.trim();if(!t||!u)return;tt.push({id:Date.now(),d,t,u,r});$('ttUnit').value=$('ttRoom').value='';save();paint()};
+$('addMark').onclick=()=>{const u=$('mUnit').value.trim();if(!u)return;marks.push({u,c1:$('mCat1').value,c2:$('mCat2').value,ex:$('mExam').value});$('mUnit').value=$('mCat1').value=$('mCat2').value=$('mExam').value='';save();paint()};
+$('saveCat').onclick=()=>{const w=$('catWhen').value;if(!w)return;cat={title:$('catTitle').value.trim()||'CAT Exam',w};save();updateCat()};
+
+function updateCat(){
+  if(!cat){$('catLabel').textContent='No CAT set yet';$('catCd').textContent='--d --h --m';return}
+  $('catLabel').textContent=cat.title;
+  const diff=new Date(cat.w)-new Date();
+  if(diff<=0){$('catCd').textContent='It’s time! 🎀';return}
+  const d=Math.floor(diff/864e5),h=Math.floor(diff%864e5/36e5),m=Math.floor(diff%36e5/6e4);
+  $('catCd').textContent=`${d}d ${h}h ${m}m`;
+}
+
+function syncAlertUI(){
+  const on=localStorage.ttiAlerts==='on'&&Notification.permission==='granted';
+  $('alertToggle').textContent=on?'🎀 Alerts On':'🔔 Alerts Off';
+}
+$('alertToggle').onclick=async()=>{
+  if(!('Notification' in window))return alert('Notifications not supported here.');
+  if(localStorage.ttiAlerts==='on'){localStorage.ttiAlerts='off';return syncAlertUI()}
+  const perm=await Notification.requestPermission();
+  if(perm==='granted'){localStorage.ttiAlerts='on';new Notification('TTI Planner 🎀',{body:'You’ll get a 10-min alert before classes.'})}
+  syncAlertUI();
+};
+
+function checkClassAlerts(){
+  const now=new Date(),todayNum=now.getDay();
+  const todays=tt.filter(c=>c.d===todayNum).map(c=>{
+    const [hh,mm]=c.t.split(':').map(Number),dt=new Date();dt.setHours(hh,mm,0,0);
+    return {...c,diff:(dt-now)/6e4};
+  }).filter(c=>c.diff>0).sort((a,b)=>a.diff-b.diff);
+  $('nextAlert').textContent=todays.length?`✦ Next: ${todays[0].u} at ${todays[0].t} (${Math.ceil(todays[0].diff)}m)`:'✦ No more classes today';
+
+  if(localStorage.ttiAlerts!=='on'||Notification.permission!=='granted')return;
+  const seen=load('ttiNotified',{});
+  todays.forEach(c=>{
+    const k=`${day}-${c.id||c.d+c.t}`;
+    if(c.diff<=10&&!seen[k]){
+      new Notification(`Class in ${Math.ceil(c.diff)} min 🎀`,{body:`${c.u} (${c.r||'Lab'}) at ${c.t}`});
+      seen[k]=1;localStorage.ttiNotified=JSON.stringify(seen);
+    }
+  });
+}
+
 $('add').onclick=()=>{const n=$('name').value.trim(),w=$('when').value;if(!n||!w)return alert('Add a name and a date.');s.push({n,w,t:$('type').value});save();$('name').value='';paint()};
 $('addt').onclick=()=>{const n=$('task').value.trim();if(!n)return;x.todo.push({n,done:false});save();$('task').value='';paint()};
 $('today').textContent=new Date().toLocaleDateString('en-KE',{weekday:'long',day:'numeric',month:'long'})+'. Small steps every day.';
 $('notes').value=x.notes;$('notes').oninput=e=>{x.notes=e.target.value;save()};
-$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({s,x,code})],{type:'application/json'}));a.download='planner-backup-'+day+'.json';a.click()};
-$('rs').onchange=async e=>{try{const b=JSON.parse(await e.target.files[0].text());if(!Array.isArray(b.s)||!Array.isArray(b.x.todo))throw 0;if(!confirm('Replace your planner with this backup?'))return;localStorage['planner.html']=JSON.stringify(b.s);localStorage.plannerDay=JSON.stringify(b.x);if(b.code)localStorage.plannerCode=JSON.stringify(b.code);location.reload()}catch{alert('That file could not be restored.')}};
+$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({s,x,code,units,tt,marks,cat})],{type:'application/json'}));a.download='planner-backup-'+day+'.json';a.click()};
+$('rs').onchange=async e=>{try{const b=JSON.parse(await e.target.files[0].text());if(!Array.isArray(b.s)||!Array.isArray(b.x.todo))throw 0;if(!confirm('Replace your planner with this backup?'))return;localStorage['planner.html']=JSON.stringify(b.s);localStorage.plannerDay=JSON.stringify(b.x);if(b.code)localStorage.plannerCode=JSON.stringify(b.code);if(b.units)localStorage.ttiUnits=JSON.stringify(b.units);if(b.tt)localStorage.ttiTimetable=JSON.stringify(b.tt);if(b.marks)localStorage.ttiMarks=JSON.stringify(b.marks);if(b.cat)localStorage.ttiCat=JSON.stringify(b.cat);location.reload()}catch{alert('That file could not be restored.')}};
+
 let rest=false,left=1500,end=0,tm,ac;
 const show=()=>{$('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('mode').textContent=rest?'Break':'Focus';$('start').textContent=tm?'Pause':'Start'};
 function beep(){try{const o=ac.createOscillator();o.connect(ac.destination);o.start();o.stop(ac.currentTime+1)}catch{}if(navigator.vibrate)navigator.vibrate([300,150,300])}
 function tick(){left=Math.max(0,Math.round((end-Date.now())/1000));if(!left){clearInterval(tm);tm=0;if(!rest){x.pom=Math.min(5,x.pom+1);save();paint()}rest=!rest;left=rest?300:1500;beep()}show()}
 $('start').onclick=()=>{try{ac=ac||new AudioContext();ac.resume()}catch{}if(tm){clearInterval(tm);tm=0}else{end=Date.now()+left*1000;tm=setInterval(tick,500)}show()};
 $('reset').onclick=()=>{clearInterval(tm);tm=0;rest=false;left=1500;show()};
+
 let code=load('plannerCode',{days:[],bugs:[]});
 const keep=()=>{try{localStorage.plannerCode=JSON.stringify(code)}catch{alert('Could not save.')}};
 function extra(){const d=new Date();if(!code.days.includes(day))d.setDate(d.getDate()-1);let n=0;while(code.days.includes(d.toLocaleDateString('en-CA'))){n++;d.setDate(d.getDate()-1)}
@@ -46,6 +243,8 @@ $('streak').textContent='🔥 '+n+(n==1?' day':' days')+(code.days.includes(day)
 $('bugs').textContent='';code.bugs.forEach((b,i)=>{const l=row(b.p+' → '+(b.f||'not fixed yet'),()=>{code.bugs.splice(i,1);keep();extra()});$('bugs').append(l)})}
 $('coded').onclick=()=>{if(!code.days.includes(day)){code.days.push(day);keep();extra()}};
 $('addb').onclick=()=>{const p=$('bug').value.trim();if(!p)return;code.bugs.unshift({p,f:$('fix').value.trim()});keep();$('bug').value=$('fix').value='';extra()};
-extra();
-paint();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
+
+extra();paint();syncAlertUI();
+setInterval(()=>{updateCat();checkClassAlerts()},30000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
 </script></body></html>
