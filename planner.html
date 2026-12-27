@@ -191,15 +191,21 @@ function updateCat(){
   $('catCd').textContent=`${d}d ${h}h ${m}m`;
 }
 
+function notify(title,opts){
+  opts={icon:'./tti-icon-192.png',...opts};
+  if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(r=>r.showNotification(title,opts));
+  else new Notification(title,opts);
+}
+
 function syncAlertUI(){
-  const on=localStorage.ttiAlerts==='on'&&Notification.permission==='granted';
+  const on='Notification' in window&&localStorage.ttiAlerts==='on'&&Notification.permission==='granted';
   $('alertToggle').textContent=on?'🎀 Alerts On':'🔔 Alerts Off';
 }
 $('alertToggle').onclick=async()=>{
   if(!('Notification' in window))return alert('Notifications not supported here.');
   if(localStorage.ttiAlerts==='on'){localStorage.ttiAlerts='off';return syncAlertUI()}
   const perm=await Notification.requestPermission();
-  if(perm==='granted'){localStorage.ttiAlerts='on';new Notification('TTI Planner 🎀',{body:'You’ll get a 10-min alert before classes.'})}
+  if(perm==='granted'){localStorage.ttiAlerts='on';notify('TTI Planner 🎀',{body:'You’ll get a 10-min alert before classes.'})}
   syncAlertUI();
 };
 
@@ -211,12 +217,12 @@ function checkClassAlerts(){
   }).filter(c=>c.diff>0).sort((a,b)=>a.diff-b.diff);
   $('nextAlert').textContent=todays.length?`✦ Next: ${todays[0].u} at ${todays[0].t} (${Math.ceil(todays[0].diff)}m)`:'✦ No more classes today';
 
-  if(localStorage.ttiAlerts!=='on'||Notification.permission!=='granted')return;
+  if(!('Notification' in window)||localStorage.ttiAlerts!=='on'||Notification.permission!=='granted')return;
   const seen=load('ttiNotified',{});
   todays.forEach(c=>{
     const k=`${day}-${c.id||c.d+c.t}`;
     if(c.diff<=10&&!seen[k]){
-      new Notification(`Class in ${Math.ceil(c.diff)} min 🎀`,{body:`${c.u} (${c.r||'Lab'}) at ${c.t}`});
+      notify(`Class in ${Math.ceil(c.diff)} min 🎀`,{body:`${c.u} (${c.r||'Lab'}) at ${c.t}`});
       seen[k]=1;localStorage.ttiNotified=JSON.stringify(seen);
     }
   });
