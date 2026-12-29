@@ -1,35 +1,22 @@
 {
- "name": "TTI planner",
- "short_name": "TTI planner",
- "start_url": "./planner.html",
- "scope": "./",
- "display": "standalone",
- "background_color": "#0d080f",
- "theme_color": "#0d080f",
- "icons": [
-  {
-   "src": "tti-icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "tti-icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "maskable"
-  },
-  {
-   "src": "tti-icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "tti-icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
-  }
- ]
+  "id": "./",
+  "name": "TTI Planner",
+  "short_name": "TTI",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffe3f0",
+  "theme_color": "#ffe3f0",
+  "icons": [
+    {
+      "src": "tti-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "tti-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }

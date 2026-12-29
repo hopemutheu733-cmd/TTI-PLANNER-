@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TTI planner</title><meta name="theme-color" content="#0d080f">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TTI planner</title><meta name="theme-color" content="#0d080f"><link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./tti-icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -33,8 +33,20 @@ li button{width:auto;background:none;border:0;color:#c9a6c3;padding:2px 6px;marg
 .tap button{width:auto;background:none;border:0;padding:4px;font-size:26px;filter:grayscale(1);opacity:.35;margin:0;cursor:pointer}
 .tap button.on{filter:none;opacity:1}
 .muted{color:#cfaec8;font-size:13px}
+</style><style>
+:root{color-scheme:light}
+body{background:#ffe3f0 url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%20fill%3D%27none%27%20stroke%3D%27%23e0569a%27%20stroke-width%3D%272%27%20opacity%3D%27.35%27%3E%3Cpath%20d%3D%27M30%2042C8%2028%2018%2010%2030%2022C42%2010%2052%2028%2030%2042Z%27/%3E%3Cpath%20d%3D%27M115%2020l6%2014%2015%201-12%2010%204%2015-13-8-13%208%204-15-12-10%2015-1z%27/%3E%3Cpath%20d%3D%27M45%20110v24M33%20122h24%27/%3E%3Cpath%20d%3D%27M120%20130c-14-9-8-21%200-13c8-8%2014%204%200%2013z%27%20fill%3D%27%23e0569a%27/%3E%3Ccircle%20cx%3D%2792%27%20cy%3D%2788%27%20r%3D%274%27/%3E%3C/svg%3E");color:#2b0f1f;color-scheme:light}
+h1,h2{color:#c4186c;text-shadow:none}
+section,section.lavender,section.butter,.alert-bar{background:#fff6fa;border:2px solid #2b0f1f;box-shadow:4px 4px 0 #f08dbb;color:#2b0f1f}
+input,select,textarea,button,.ghost,.day-box,.slot,.sub{background:#fff;color:#2b0f1f;border-color:#e58ab6}
+#ring b{background:#fff6fa;color:#c4186c}.go{background:#ff8cc3;color:#2b0f1f}
+.muted,li button{color:#7a3b5c}.day-box b,.cat-cd{color:#c4186c}
+.hearts{display:grid;grid-template-columns:1fr repeat(7,30px);gap:2px;align-items:center}
+.hearts button{padding:0;margin:0;border:0;background:none;color:#c4186c;font-size:20px}
+.month{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px}
+.month button{padding:6px 0;margin:0}.month button.on{background:#ff8cc3}
 </style></head><body>
-<h1>Hello, gorgeous 🎀</h1>
+<h1>Hello, gorgeous 🎀</h1><button id="ib" type="button" class="go">📲 Install TTI Planner</button>
 <p id="today" class="muted" style="margin:4px 0 0"></p>
 
 <div class="alert-bar">
@@ -123,6 +135,12 @@ li button{width:auto;background:none;border:0;color:#c9a6c3;padding:2px 6px;marg
 <section><h2>Coding streak</h2><p id="streak"></p><button class="go" id="coded">I coded today</button></section>
 <section><h2>Error log</h2><ul id="bugs"></ul><input id="bug" placeholder="What went wrong?"><input id="fix" placeholder="How did you fix it?"><button class="go" id="addb">Save error</button></section>
 <section><h2>Notes and reminders</h2><textarea id="notes" rows="4" aria-label="Notes"></textarea></section>
+<section><h2>About me</h2><input data-p="name" placeholder="Name"><input data-p="course" placeholder="Course and school"><input data-p="bday" placeholder="My birthday"><textarea data-p="facts" rows="3" placeholder="Fun facts about me"></textarea></section>
+<section><h2>Weekly plan</h2><input data-p="mon" placeholder="Monday"><input data-p="tue" placeholder="Tuesday"><input data-p="wed" placeholder="Wednesday"><input data-p="thu" placeholder="Thursday"><input data-p="fri" placeholder="Friday"></section>
+<section><h2>Study tracker <span class="sub">this week</span></h2><div id="tracker"></div><textarea data-p="subjects" rows="3" placeholder="Subjects, one per line"></textarea></section>
+<section><h2>Month at a glance</h2><p class="muted">Tap a day to mark it.</p><div class="month" id="month"></div><textarea data-p="monthNote" rows="3" placeholder="Important dates"></textarea></section>
+<section><h2>Goals</h2><textarea data-p="goals" rows="4" placeholder="My school goals"></textarea><textarea data-p="how" rows="3" placeholder="I will get there by"></textarea></section>
+<section><h2>Activities</h2><textarea data-p="clubs" rows="3" placeholder="Clubs and activities I’m in"></textarea></section>
 <section><h2>Backup</h2><p>Save a copy and keep it private.</p><button class="go" id="bk">Save backup</button><p>Restore from a backup</p><input type="file" id="rs" accept=".json" aria-label="Restore backup"></section>
 
 <script>
@@ -191,15 +209,21 @@ function updateCat(){
   $('catCd').textContent=`${d}d ${h}h ${m}m`;
 }
 
+function notify(title,opts){
+  opts={icon:'./tti-icon-192.png',...opts};
+  if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(r=>r.showNotification(title,opts));
+  else new Notification(title,opts);
+}
+
 function syncAlertUI(){
-  const on=localStorage.ttiAlerts==='on'&&Notification.permission==='granted';
+  const on='Notification' in window&&localStorage.ttiAlerts==='on'&&Notification.permission==='granted';
   $('alertToggle').textContent=on?'🎀 Alerts On':'🔔 Alerts Off';
 }
 $('alertToggle').onclick=async()=>{
   if(!('Notification' in window))return alert('Notifications not supported here.');
   if(localStorage.ttiAlerts==='on'){localStorage.ttiAlerts='off';return syncAlertUI()}
   const perm=await Notification.requestPermission();
-  if(perm==='granted'){localStorage.ttiAlerts='on';new Notification('TTI Planner 🎀',{body:'You’ll get a 10-min alert before classes.'})}
+  if(perm==='granted'){localStorage.ttiAlerts='on';notify('TTI Planner 🎀',{body:'You’ll get a 10-min alert before classes.'})}
   syncAlertUI();
 };
 
@@ -211,12 +235,12 @@ function checkClassAlerts(){
   }).filter(c=>c.diff>0).sort((a,b)=>a.diff-b.diff);
   $('nextAlert').textContent=todays.length?`✦ Next: ${todays[0].u} at ${todays[0].t} (${Math.ceil(todays[0].diff)}m)`:'✦ No more classes today';
 
-  if(localStorage.ttiAlerts!=='on'||Notification.permission!=='granted')return;
+  if(!('Notification' in window)||localStorage.ttiAlerts!=='on'||Notification.permission!=='granted')return;
   const seen=load('ttiNotified',{});
   todays.forEach(c=>{
     const k=`${day}-${c.id||c.d+c.t}`;
     if(c.diff<=10&&!seen[k]){
-      new Notification(`Class in ${Math.ceil(c.diff)} min 🎀`,{body:`${c.u} (${c.r||'Lab'}) at ${c.t}`});
+      notify(`Class in ${Math.ceil(c.diff)} min 🎀`,{body:`${c.u} (${c.r||'Lab'}) at ${c.t}`});
       seen[k]=1;localStorage.ttiNotified=JSON.stringify(seen);
     }
   });
@@ -226,8 +250,8 @@ $('add').onclick=()=>{const n=$('name').value.trim(),w=$('when').value;if(!n||!w
 $('addt').onclick=()=>{const n=$('task').value.trim();if(!n)return;x.todo.push({n,done:false});save();$('task').value='';paint()};
 $('today').textContent=new Date().toLocaleDateString('en-KE',{weekday:'long',day:'numeric',month:'long'})+'. Small steps every day.';
 $('notes').value=x.notes;$('notes').oninput=e=>{x.notes=e.target.value;save()};
-$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({s,x,code,units,tt,marks,cat})],{type:'application/json'}));a.download='planner-backup-'+day+'.json';a.click()};
-$('rs').onchange=async e=>{try{const b=JSON.parse(await e.target.files[0].text());if(!Array.isArray(b.s)||!Array.isArray(b.x.todo))throw 0;if(!confirm('Replace your planner with this backup?'))return;localStorage['planner.html']=JSON.stringify(b.s);localStorage.plannerDay=JSON.stringify(b.x);if(b.code)localStorage.plannerCode=JSON.stringify(b.code);if(b.units)localStorage.ttiUnits=JSON.stringify(b.units);if(b.tt)localStorage.ttiTimetable=JSON.stringify(b.tt);if(b.marks)localStorage.ttiMarks=JSON.stringify(b.marks);if(b.cat)localStorage.ttiCat=JSON.stringify(b.cat);location.reload()}catch{alert('That file could not be restored.')}};
+$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({s,x,code,units,tt,marks,cat,pages:localStorage.ttiPages})],{type:'application/json'}));a.download='planner-backup-'+day+'.json';a.click()};
+$('rs').onchange=async e=>{try{const b=JSON.parse(await e.target.files[0].text());if(!Array.isArray(b.s)||!Array.isArray(b.x.todo))throw 0;if(!confirm('Replace your planner with this backup?'))return;localStorage['planner.html']=JSON.stringify(b.s);localStorage.plannerDay=JSON.stringify(b.x);if(b.code)localStorage.plannerCode=JSON.stringify(b.code);if(b.units)localStorage.ttiUnits=JSON.stringify(b.units);if(b.tt)localStorage.ttiTimetable=JSON.stringify(b.tt);if(b.marks)localStorage.ttiMarks=JSON.stringify(b.marks);if(b.cat)localStorage.ttiCat=JSON.stringify(b.cat);if(b.pages)localStorage.ttiPages=b.pages;location.reload()}catch{alert('That file could not be restored.')}};
 
 let rest=false,left=1500,end=0,tm,ac;
 const show=()=>{$('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('mode').textContent=rest?'Break':'Focus';$('start').textContent=tm?'Pause':'Start'};
@@ -247,4 +271,20 @@ $('addb').onclick=()=>{const p=$('bug').value.trim();if(!p)return;code.bugs.unsh
 extra();paint();syncAlertUI();
 setInterval(()=>{updateCat();checkClassAlerts()},30000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
-</script></body></html>
+</script><script>
+(()=>{const q=id=>document.getElementById(id);let p={};try{p=JSON.parse(localStorage.ttiPages)||{}}catch{}
+p.hearts=p.hearts||{};p.marked=p.marked||[];
+const keep=()=>{try{localStorage.ttiPages=JSON.stringify(p)}catch{alert('Could not save.')}};
+const now=new Date(),mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7).toLocaleDateString('en-CA');
+function tracker(){q('tracker').textContent='';const head=document.createElement('div');head.className='hearts';['',...'MTWTFSS'].forEach(t=>{const b=document.createElement('b');b.textContent=t;head.append(b)});q('tracker').append(head);
+(p.subjects||'').split('\n').filter(s=>s.trim()).forEach(s=>{const r=document.createElement('div'),n=document.createElement('span');r.className='hearts';n.textContent=s;r.append(n);
+for(let i=0;i<7;i++){const k=mon+'|'+s+'|'+i,b=document.createElement('button');b.textContent=p.hearts[k]?'♥':'♡';b.setAttribute('aria-label',s+' day '+(i+1));b.onclick=()=>{p.hearts[k]=!p.hearts[k];keep();tracker()};r.append(b)}q('tracker').append(r)})}
+function month(){q('month').textContent='';['M','T','W','T','F','S','S'].forEach(t=>{const b=document.createElement('b');b.textContent=t;q('month').append(b)});
+const y=now.getFullYear(),m=now.getMonth();for(let i=0;i<(new Date(y,m,1).getDay()+6)%7;i++)q('month').append(document.createElement('span'));
+for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const k=y+'-'+(m+1)+'-'+d,b=document.createElement('button');b.textContent=d;b.className=p.marked.includes(k)?'on':'';b.onclick=()=>{p.marked=p.marked.includes(k)?p.marked.filter(a=>a!==k):[...p.marked,k];keep();month()};q('month').append(b)}}
+document.querySelectorAll('[data-p]').forEach(t=>{t.value=p[t.dataset.p]||'';t.setAttribute('aria-label',t.placeholder);t.oninput=()=>{p[t.dataset.p]=t.value;keep();if(t.dataset.p==='subjects')tracker()}});
+tracker();month()})();
+</script><script>(()=>{const b=document.getElementById('ib');let p;if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)b.hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();p=e});addEventListener('appinstalled',()=>b.hidden=true);
+b.onclick=async()=>{if(p){p.prompt();await p.userChoice;p=null}else alert('Use your browser menu (Share on iPhone), then Add to Home screen.')}})();</script>
+</body></html>
